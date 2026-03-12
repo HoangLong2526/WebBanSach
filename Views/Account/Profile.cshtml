@@ -1,0 +1,121 @@
+@model WebsiteThuVien.Models.User
+@{
+    ViewData["Title"] = "Tài khoản";
+    var orders = ViewBag.Orders as List<WebsiteThuVien.Models.Order>;
+}
+
+<div class="container" style="padding-top: 2rem; padding-bottom: 3rem;">
+    <div class="breadcrumb-custom">
+        <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+        <span class="separator"><i class="fas fa-chevron-right"></i></span>
+        <span class="current">Tài khoản</span>
+    </div>
+
+    <h2 class="section-title mb-4"><i class="fas fa-user-circle me-2"></i>Tài khoản của tôi</h2>
+
+    <div class="row g-4">
+        <!-- Profile Info -->
+        <div class="col-lg-5">
+            <div class="profile-card">
+                <div class="profile-avatar" style="position: relative; overflow: hidden; padding: 0;">
+                    @if (!string.IsNullOrEmpty(Model.AvatarUrl))
+                    {
+                        <img src="@Model.AvatarUrl" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <i class="fas fa-user" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);"></i>
+                    }
+                </div>
+                <h4 style="font-family: 'Playfair Display', serif; margin-bottom: 0.3rem;">@Model.FullName</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem;">
+                    <i class="fas fa-envelope me-1"></i>@Model.Email
+                </p>
+
+                <form asp-controller="Account" asp-action="UpdateProfile" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label-custom"><i class="fas fa-camera me-1"></i> Ảnh đại diện</label>
+                        <input type="file" name="avatarFile" class="form-control form-control-custom" accept="image/*" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label-custom"><i class="fas fa-user me-1"></i> Họ và tên</label>
+                        <input type="text" name="fullName" class="form-control form-control-custom" value="@Model.FullName" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label-custom"><i class="fas fa-phone me-1"></i> Số điện thoại</label>
+                        <input type="text" name="phone" class="form-control form-control-custom" value="@Model.Phone" placeholder="Chưa cập nhật" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label-custom"><i class="fas fa-map-marker-alt me-1"></i> Địa chỉ</label>
+                        <textarea name="address" class="form-control form-control-custom" rows="2" placeholder="Chưa cập nhật">@Model.Address</textarea>
+                    </div>
+
+                    <button type="submit" class="btn-primary-custom w-100 justify-content-center">
+                        <i class="fas fa-save"></i> Cập nhật thông tin
+                    </button>
+                </form>
+
+                <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(184,134,11,0.15);">
+                    <div class="d-flex justify-content-between" style="font-size: 0.85rem; color: var(--text-muted);">
+                        <span><i class="fas fa-calendar me-1"></i> Tham gia</span>
+                        <span>@Model.CreatedAt.ToString("dd/MM/yyyy")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order History -->
+        <div class="col-lg-7">
+            <div class="profile-orders">
+                <h5 style="font-weight: 600; margin-bottom: 1.5rem;">
+                    <i class="fas fa-clipboard-list me-2" style="color: var(--primary-light);"></i>
+                    Lịch sử đơn hàng
+                </h5>
+
+                @if (orders != null && orders.Any())
+                {
+                    @foreach (var order in orders)
+                    {
+                        <div class="order-history-item">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <span class="order-id">#@order.Id</span>
+                                    <span style="color: var(--text-muted); font-size: 0.8rem; margin-left: 0.5rem;">
+                                        @order.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                                    </span>
+                                </div>
+                                <span class="order-status status-@order.Status.ToLower().Replace(" ", "-")">
+                                    @order.Status
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span style="color: var(--text-secondary); font-size: 0.85rem;">
+                                    <i class="fas fa-box me-1"></i> @order.OrderItems.Count sản phẩm
+                                </span>
+                                <span style="font-weight: 700; color: var(--primary-light);">
+                                    @order.TotalAmount.ToString("N0")₫
+                                </span>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state" style="padding: 3rem 1rem;">
+                        <i class="fas fa-shopping-bag" style="font-size: 3rem;"></i>
+                        <h5 style="margin-top: 1rem;">Chưa có đơn hàng nào</h5>
+                        <p style="color: var(--text-muted);">Hãy khám phá và đặt mua sách yêu thích!</p>
+                        <a asp-controller="Book" asp-action="Index" class="btn-primary-custom">
+                            <i class="fas fa-book"></i> Mua sắm ngay
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

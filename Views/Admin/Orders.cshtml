@@ -1,0 +1,61 @@
+@model List<WebsiteThuVien.Models.Order>
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+}
+
+<div class="container" style="padding-top: 2rem; padding-bottom: 3rem;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="section-title mb-0"><i class="fas fa-clipboard-list me-2"></i>Quản lý đơn hàng</h2>
+        <a asp-action="Index" class="btn-outline-custom" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+            <i class="fas fa-arrow-left me-1"></i> Dashboard
+        </a>
+    </div>
+
+    <div class="admin-panel">
+        @if (Model.Any())
+        {
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Khách hàng</th>
+                            <th>SĐT</th>
+                            <th>Sản phẩm</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày đặt</th>
+                            <th>Chi tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            <tr>
+                                <td><strong>#@order.Id</strong></td>
+                                <td>@order.CustomerName</td>
+                                <td style="color: var(--text-muted);">@order.Phone</td>
+                                <td><span class="admin-tag tag-featured">@order.OrderItems.Count sp</span></td>
+                                <td style="font-weight: 600; color: var(--primary-light);">@order.TotalAmount.ToString("N0")₫</td>
+                                <td><span class="order-status status-@order.Status.ToLower().Replace(" ", "-")">@order.Status</span></td>
+                                <td style="color: var(--text-muted); font-size: 0.85rem;">@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    <a asp-action="OrderDetail" asp-route-id="@order.Id" class="admin-btn-sm btn-edit" title="Xem">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state" style="padding: 3rem;">
+                <i class="fas fa-clipboard"></i>
+                <h5>Chưa có đơn hàng nào</h5>
+            </div>
+        }
+    </div>
+</div>

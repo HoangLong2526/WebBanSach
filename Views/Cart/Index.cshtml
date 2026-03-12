@@ -1,0 +1,112 @@
+@model List<WebsiteThuVien.Models.CartItem>
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    var total = (decimal)ViewBag.Total;
+}
+
+<div class="container" style="padding-top: 2rem;">
+    <div class="breadcrumb-custom">
+        <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+        <span class="separator"><i class="fas fa-chevron-right"></i></span>
+        <span class="current">Giỏ hàng</span>
+    </div>
+
+    <h2 class="section-title mb-4"><i class="fas fa-shopping-cart me-2"></i>Giỏ hàng của bạn</h2>
+
+    @if (Model.Any())
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="cart-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th>Giá</th>
+                                <th>Số lượng</th>
+                                <th>Tổng</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="cart-item-info">
+                                            <img src="@item.ImageUrl" alt="@item.Title" />
+                                            <div>
+                                                <div class="title">@item.Title</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="color: var(--text-secondary);">@item.Price.ToString("N0")₫</td>
+                                    <td>
+                                        <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="d-inline">
+                                            <input type="hidden" name="bookId" value="@item.BookId" />
+                                            <div class="quantity-control" style="transform: scale(0.85);">
+                                                <button type="submit" name="quantity" value="@(item.Quantity - 1)">
+                                                    <i class="fas fa-minus"></i>
+                                                </button>
+                                                <input type="text" value="@item.Quantity" readonly />
+                                                <button type="submit" name="quantity" value="@(item.Quantity + 1)">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </td>
+                                    <td>
+                                        <strong style="color: var(--primary-light);">@item.Total.ToString("N0")₫</strong>
+                                    </td>
+                                    <td>
+                                        <form asp-controller="Cart" asp-action="RemoveFromCart" method="post">
+                                            <input type="hidden" name="bookId" value="@item.BookId" />
+                                            <button type="submit" style="background: none; border: none; color: var(--danger); cursor: pointer; font-size: 1.1rem;">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="cart-summary">
+                    <h5 style="font-weight: 600; margin-bottom: 1.2rem;"><i class="fas fa-receipt me-2"></i>Tóm tắt đơn hàng</h5>
+                    <div class="cart-summary-row">
+                        <span>Tạm tính (@Model.Sum(c => c.Quantity) sản phẩm)</span>
+                        <span>@total.ToString("N0")₫</span>
+                    </div>
+                    <div class="cart-summary-row">
+                        <span>Phí vận chuyển</span>
+                        <span style="color: var(--success);">Miễn phí</span>
+                    </div>
+                    <div class="cart-summary-row total">
+                        <span>Tổng cộng</span>
+                        <span>@total.ToString("N0")₫</span>
+                    </div>
+                    <a asp-controller="Order" asp-action="Checkout" class="btn-primary-custom w-100 justify-content-center mt-3">
+                        <i class="fas fa-credit-card"></i> Tiến hành đặt hàng
+                    </a>
+                    <a asp-controller="Book" asp-action="Index" class="btn-outline-custom w-100 justify-content-center mt-2" style="font-size: 0.85rem;">
+                        <i class="fas fa-arrow-left"></i> Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-shopping-cart"></i>
+            <h3>Giỏ hàng trống</h3>
+            <p>Bạn chưa thêm sách nào vào giỏ hàng</p>
+            <a asp-controller="Book" asp-action="Index" class="btn-primary-custom">
+                <i class="fas fa-book"></i> Khám phá sách ngay
+            </a>
+        </div>
+    }
+</div>

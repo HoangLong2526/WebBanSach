@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - BookStore</title>
+    <meta name="description" content="Website bán sách trực tuyến - Kho sách phong phú, giá tốt nhất" />
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-book fixed-top" id="mainNavbar">
+        <div class="container">
+            <a class="navbar-brand-custom" asp-controller="Home" asp-action="Index">
+                <i class="fas fa-book-open"></i>
+                BookStore
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span style="color: var(--text-primary); font-size: 1.3rem;"><i class="fas fa-bars"></i></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- Search Bar -->
+                <form class="search-bar mx-auto" asp-controller="Book" asp-action="Index" method="get">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" name="search" placeholder="Tìm kiếm sách, tác giả..." value="@Context.Request.Query["search"]" />
+                </form>
+
+                <ul class="navbar-nav ms-auto align-items-center gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" asp-controller="Home" asp-action="Index">
+                            <i class="fas fa-home me-1"></i> Trang chủ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" asp-controller="Book" asp-action="Index">
+                            <i class="fas fa-book me-1"></i> Sách
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" asp-controller="Home" asp-action="About">
+                            <i class="fas fa-info-circle me-1"></i> Giới thiệu
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom cart-icon-wrapper" asp-controller="Cart" asp-action="Index">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="cart-badge" id="cartBadge">0</span>
+                        </a>
+                    </li>
+
+                    @if (Context.Session.GetInt32("UserId") != null)
+                    {
+                        <li class="nav-item dropdown user-dropdown">
+                            <a class="nav-link nav-link-custom dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown">
+                                @if (!string.IsNullOrEmpty(Context.Session.GetString("UserAvatar")))
+                                {
+                                    <img src="@Context.Session.GetString("UserAvatar")" alt="Avatar" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid var(--primary);" />
+                                }
+                                else
+                                {
+                                    <i class="fas fa-user-circle"></i>
+                                }
+                                @Context.Session.GetString("UserName")
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-custom">
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                                        <i class="fas fa-user me-2"></i>Tài khoản
+                                    </a>
+                                </li>
+                                @if (Context.Session.GetString("UserRole") == "Admin")
+                                {
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Admin" asp-action="Index">
+                                            <i class="fas fa-cog me-2"></i>Quản trị
+                                        </a>
+                                    </li>
+                                }
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="dropdown-item">
+                                            <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom" asp-controller="Account" asp-action="Login">
+                                <i class="fas fa-sign-in-alt me-1"></i> Đăng nhập
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer">
+        @if (TempData["Success"] != null)
+        {
+            <div class="toast-custom success" id="successToast">
+                <i class="fas fa-check-circle" style="color: var(--success); font-size: 1.2rem;"></i>
+                <span>@TempData["Success"]</span>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="toast-custom error" id="errorToast">
+                <i class="fas fa-exclamation-circle" style="color: var(--danger); font-size: 1.2rem;"></i>
+                <span>@TempData["Error"]</span>
+            </div>
+        }
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" style="padding-top: 76px;">
+        @RenderBody()
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer-custom">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="footer-brand">
+                        <i class="fas fa-book-open me-2"></i>BookStore
+                    </div>
+                    <p class="footer-desc">
+                        Nhà sách trực tuyến uy tín hàng đầu Việt Nam. Mang đến cho bạn kho tàng tri thức vô tận từ hàng nghìn đầu sách chất lượng.
+                    </p>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="footer-title">Liên kết</h6>
+                    <ul class="footer-links">
+                        <li><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li><a asp-controller="Book" asp-action="Index">Tất cả sách</a></li>
+                        <li><a asp-controller="Home" asp-action="About">Về chúng tôi</a></li>
+                        <li><a href="#">Chính sách</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="footer-title">Danh mục</h6>
+                    <ul class="footer-links">
+                        <li><a asp-controller="Book" asp-action="Index" asp-route-categoryId="1">Văn học Việt Nam</a></li>
+                        <li><a asp-controller="Book" asp-action="Index" asp-route-categoryId="2">Văn học nước ngoài</a></li>
+                        <li><a asp-controller="Book" asp-action="Index" asp-route-categoryId="3">Kinh tế - Kỹ năng</a></li>
+                        <li><a asp-controller="Book" asp-action="Index" asp-route-categoryId="4">Khoa học - Công nghệ</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="footer-title">Liên hệ</h6>
+                    <ul class="footer-contact list-unstyled">
+                        <li><i class="fas fa-map-marker-alt"></i> 123 Đường Sách, Q.1, TP.HCM</li>
+                        <li><i class="fas fa-phone"></i> 0123 456 789</li>
+                        <li><i class="fas fa-envelope"></i> info@bookstore.vn</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2026 BookStore. Tất cả quyền được bảo lưu. | Made with <i class="fas fa-heart" style="color: var(--danger);"></i>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

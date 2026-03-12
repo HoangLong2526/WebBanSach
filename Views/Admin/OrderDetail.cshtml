@@ -1,0 +1,105 @@
+@model WebsiteThuVien.Models.Order
+@{
+    ViewData["Title"] = $"Đơn hàng #{Model.Id}";
+}
+
+<div class="container" style="padding-top: 2rem; padding-bottom: 3rem; max-width: 900px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="section-title mb-0"><i class="fas fa-receipt me-2"></i>Đơn hàng #@Model.Id</h2>
+        <a asp-action="Orders" class="btn-outline-custom" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+            <i class="fas fa-arrow-left me-1"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Order Info -->
+        <div class="col-md-6">
+            <div class="admin-panel">
+                <h5 class="admin-panel-title"><i class="fas fa-user me-2"></i>Thông tin khách hàng</h5>
+                <div class="admin-info-row">
+                    <span>Họ tên:</span> <strong>@Model.CustomerName</strong>
+                </div>
+                <div class="admin-info-row">
+                    <span>SĐT:</span> <strong>@Model.Phone</strong>
+                </div>
+                <div class="admin-info-row">
+                    <span>Email:</span> <strong>@Model.Email</strong>
+                </div>
+                <div class="admin-info-row">
+                    <span>Địa chỉ:</span> <strong>@Model.Address</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Update -->
+        <div class="col-md-6">
+            <div class="admin-panel">
+                <h5 class="admin-panel-title"><i class="fas fa-cog me-2"></i>Trạng thái đơn hàng</h5>
+                <div class="admin-info-row">
+                    <span>Ngày đặt:</span> <strong>@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</strong>
+                </div>
+                <div class="admin-info-row">
+                    <span>Tổng tiền:</span> <strong style="color: var(--primary-light); font-size: 1.1rem;">@Model.TotalAmount.ToString("N0")₫</strong>
+                </div>
+                <div class="admin-info-row mb-3">
+                    <span>Trạng thái:</span>
+                    <span class="order-status status-@Model.Status.ToLower().Replace(" ", "-")">@Model.Status</span>
+                </div>
+
+                <form asp-action="UpdateOrderStatus" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <label class="form-label-custom">Cập nhật trạng thái</label>
+                    <div class="d-flex gap-2">
+                        <select name="status" class="form-control form-control-custom" style="flex: 1;">
+                            <option value="Chờ xác nhận">Chờ xác nhận</option>
+                            <option value="Đang giao">Đang giao</option>
+                            <option value="Hoàn thành">Hoàn thành</option>
+                            <option value="Đã hủy">Đã hủy</option>
+                        </select>
+                        <button type="submit" class="btn-primary-custom" style="padding: 0.5rem 1rem; font-size: 0.85rem; white-space: nowrap;">
+                            <i class="fas fa-check"></i> Lưu
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="col-12">
+            <div class="admin-panel">
+                <h5 class="admin-panel-title"><i class="fas fa-box me-2"></i>Sản phẩm trong đơn</h5>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th>Đơn giá</th>
+                                <th>Số lượng</th>
+                                <th>Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            @if (item.Book != null)
+                                            {
+                                                <img src="@item.Book.ImageUrl" alt="" style="width: 40px; height: 55px; object-fit: cover; border-radius: 4px;" />
+                                            }
+                                            <span style="font-weight: 500;">@(item.Book?.Title ?? "Sách đã xóa")</span>
+                                        </div>
+                                    </td>
+                                    <td>@item.Price.ToString("N0")₫</td>
+                                    <td>@item.Quantity</td>
+                                    <td style="font-weight: 600; color: var(--primary-light);">@((item.Price * item.Quantity).ToString("N0"))₫</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

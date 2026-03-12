@@ -1,0 +1,78 @@
+@model WebsiteThuVien.Models.Order
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+
+<div class="container" style="padding-top: 3rem; padding-bottom: 3rem;">
+    <div class="order-confirmation">
+        <div class="check-icon">
+            <i class="fas fa-check"></i>
+        </div>
+        <h2 class="section-title mb-2">Đặt hàng thành công!</h2>
+        <p style="color: var(--text-muted); font-size: 1rem; margin-bottom: 2rem;">
+            Cảm ơn bạn đã đặt hàng. Chúng tôi sẽ liên hệ xác nhận đơn hàng sớm nhất.
+        </p>
+
+        <div style="max-width: 500px; margin: 0 auto; text-align: left;">
+            <div class="cart-summary">
+                <h5 style="font-weight: 600; margin-bottom: 1rem;">
+                    <i class="fas fa-info-circle me-2" style="color: var(--primary-light);"></i>
+                    Thông tin đơn hàng #@Model.Id
+                </h5>
+
+                <div class="cart-summary-row">
+                    <span>Khách hàng</span>
+                    <span style="font-weight: 500;">@Model.CustomerName</span>
+                </div>
+                <div class="cart-summary-row">
+                    <span>Điện thoại</span>
+                    <span>@Model.Phone</span>
+                </div>
+                <div class="cart-summary-row">
+                    <span>Email</span>
+                    <span>@Model.Email</span>
+                </div>
+                <div class="cart-summary-row">
+                    <span>Địa chỉ</span>
+                    <span style="text-align: right; max-width: 250px;">@Model.Address</span>
+                </div>
+                <div class="cart-summary-row">
+                    <span>Ngày đặt</span>
+                    <span>@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+                <div class="cart-summary-row">
+                    <span>Trạng thái</span>
+                    <span style="color: var(--warning); font-weight: 600;">@Model.Status</span>
+                </div>
+
+                @if (Model.OrderItems.Any())
+                {
+                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(184,134,11,0.15);">
+                        <div style="font-weight: 600; margin-bottom: 0.8rem; color: var(--text-primary);">Chi tiết đơn hàng:</div>
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            <div class="d-flex justify-content-between py-1" style="font-size: 0.9rem;">
+                                <span style="color: var(--text-secondary);">Sách #@item.BookId x@item.Quantity</span>
+                                <span style="color: var(--primary-light);">@((item.Price * item.Quantity).ToString("N0"))₫</span>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <div class="cart-summary-row total">
+                    <span>Tổng cộng</span>
+                    <span>@Model.TotalAmount.ToString("N0")₫</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3 justify-content-center mt-4">
+            <a asp-controller="Home" asp-action="Index" class="btn-primary-custom">
+                <i class="fas fa-home"></i> Về trang chủ
+            </a>
+            <a asp-controller="Book" asp-action="Index" class="btn-outline-custom">
+                <i class="fas fa-book"></i> Tiếp tục mua sắm
+            </a>
+        </div>
+    </div>
+</div>

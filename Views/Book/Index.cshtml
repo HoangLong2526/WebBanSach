@@ -1,0 +1,129 @@
+@model List<WebsiteThuVien.Models.Book>
+@{
+    ViewData["Title"] = "Tất cả sách";
+    var categories = ViewBag.Categories as List<WebsiteThuVien.Models.Category>;
+    var currentCategory = ViewBag.CurrentCategory as WebsiteThuVien.Models.Category;
+    var searchTerm = ViewBag.SearchTerm as string;
+    var currentSort = ViewBag.CurrentSort as string;
+}
+
+<div class="container" style="padding-top: 1rem;">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb-custom">
+        <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+        <span class="separator"><i class="fas fa-chevron-right"></i></span>
+        @if (currentCategory != null)
+        {
+            <a asp-controller="Book" asp-action="Index">Sách</a>
+            <span class="separator"><i class="fas fa-chevron-right"></i></span>
+            <span class="current">@currentCategory.Name</span>
+        }
+        else if (!string.IsNullOrEmpty(searchTerm))
+        {
+            <span class="current">Tìm kiếm: "@searchTerm"</span>
+        }
+        else
+        {
+            <span class="current">Tất cả sách</span>
+        }
+    </div>
+
+    <div class="row g-4">
+        <!-- Sidebar Filter -->
+        <div class="col-lg-3">
+            <div class="filter-sidebar">
+                <h5 class="filter-title"><i class="fas fa-filter"></i> Danh mục</h5>
+                <ul class="filter-list">
+                    <li>
+                        <a asp-controller="Book" asp-action="Index" 
+                           class="@(currentCategory == null && string.IsNullOrEmpty(searchTerm) ? "active" : "")">
+                            <span><i class="fas fa-layer-group me-2"></i>Tất cả</span>
+                            <span class="count">@Model.Count</span>
+                        </a>
+                    </li>
+                    @if (categories != null)
+                    {
+                        @foreach (var cat in categories)
+                        {
+                            <li>
+                                <a asp-controller="Book" asp-action="Index" asp-route-categoryId="@cat.Id"
+                                   class="@(currentCategory?.Id == cat.Id ? "active" : "")">
+                                    <span><i class="fas @cat.Icon me-2"></i>@cat.Name</span>
+                                </a>
+                            </li>
+                        }
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <!-- Books Grid -->
+        <div class="col-lg-9">
+            <!-- Sort Bar -->
+            <div class="sort-bar">
+                <span style="color: var(--text-secondary); font-size: 0.9rem;">
+                    <i class="fas fa-book me-1"></i> @Model.Count cuốn sách
+                    @if (currentCategory != null)
+                    {
+                        <span>trong <strong>@currentCategory.Name</strong></span>
+                    }
+                </span>
+                <form asp-controller="Book" asp-action="Index" method="get" id="sortForm">
+                    @if (currentCategory != null)
+                    {
+                        <input type="hidden" name="categoryId" value="@currentCategory.Id" />
+                    }
+                    @if (!string.IsNullOrEmpty(searchTerm))
+                    {
+                        <input type="hidden" name="search" value="@searchTerm" />
+                    }
+                    @{
+                        var sortOptions = new[] {
+                            ("newest", "Mới nhất"),
+                            ("price_asc", "Giá thấp → cao"),
+                            ("price_desc", "Giá cao → thấp"),
+                            ("name", "Tên A-Z"),
+                            ("rating", "Đánh giá cao")
+                        };
+                    }
+                    <select name="sort" class="sort-select" onchange="document.getElementById('sortForm').submit()">
+                        @foreach (var (val, label) in sortOptions)
+                        {
+                            if (currentSort == val || (currentSort == null && val == "newest"))
+                            {
+                                <option value="@val" selected>@label</option>
+                            }
+                            else
+                            {
+                                <option value="@val">@label</option>
+                            }
+                        }
+                    </select>
+                </form>
+            </div>
+
+            @if (Model.Any())
+            {
+                <div class="row g-4">
+                    @foreach (var book in Model)
+                    {
+                        <div class="col-6 col-md-4">
+                            @await Html.PartialAsync("~/Views/Shared/_BookCard.cshtml", book)
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-search"></i>
+                    <h3>Không tìm thấy sách</h3>
+                    <p>Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm khác</p>
+                    <a asp-controller="Book" asp-action="Index" class="btn-primary-custom">
+                        <i class="fas fa-book"></i> Xem tất cả sách
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

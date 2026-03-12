@@ -1,0 +1,77 @@
+@model List<WebsiteThuVien.Models.User>
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+}
+
+<div class="container" style="padding-top: 2rem; padding-bottom: 3rem;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="section-title mb-0"><i class="fas fa-users me-2"></i>Quản lý người dùng</h2>
+        <div class="d-flex gap-2">
+            <a asp-action="Index" class="btn-outline-custom" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+                <i class="fas fa-arrow-left me-1"></i> Dashboard
+            </a>
+            <a asp-action="UserCreate" class="btn-primary-custom" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+                <i class="fas fa-plus me-1"></i> Thêm mới
+            </a>
+        </div>
+    </div>
+
+    <div class="admin-panel">
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Họ tên</th>
+                        <th>Email</th>
+                        <th>SĐT</th>
+                        <th>Vai trò</th>
+                        <th>Ngày tạo</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td><strong>#@user.Id</strong></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="admin-user-avatar">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <strong>@user.FullName</strong>
+                                </div>
+                            </td>
+                            <td style="color: var(--text-secondary);">@user.Email</td>
+                            <td style="color: var(--text-muted);">@(user.Phone ?? "—")</td>
+                            <td>
+                                @if (user.Role == "Admin")
+                                {
+                                    <span class="admin-tag tag-admin"><i class="fas fa-shield-alt me-1"></i>Admin</span>
+                                }
+                                else
+                                {
+                                    <span class="admin-tag tag-customer">Khách hàng</span>
+                                }
+                            </td>
+                            <td style="color: var(--text-muted); font-size: 0.85rem;">@user.CreatedAt.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a asp-action="UserEdit" asp-route-id="@user.Id" class="admin-btn-sm btn-edit" title="Sửa & Phân quyền">
+                                        <i class="fas fa-user-edit"></i>
+                                    </a>
+                                    <form asp-action="UserDelete" asp-route-id="@user.Id" method="post" class="m-0 p-0" style="display:inline-block;">
+                                        <button type="button" class="admin-btn-sm btn-delete" title="Xóa" onclick="if(confirm('Bạn có chắc muốn xóa tài khoản này?')) { this.form.submit(); }">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

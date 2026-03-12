@@ -1,0 +1,234 @@
+@model WebsiteThuVien.Models.Book
+@{
+    ViewData["Title"] = Model.Title;
+    var relatedBooks = ViewBag.RelatedBooks as List<WebsiteThuVien.Models.Book>;
+}
+
+<div class="container book-detail">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb-custom">
+        <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+        <span class="separator"><i class="fas fa-chevron-right"></i></span>
+        <a asp-controller="Book" asp-action="Index">Sách</a>
+        <span class="separator"><i class="fas fa-chevron-right"></i></span>
+        <a asp-controller="Book" asp-action="Index" asp-route-categoryId="@Model.CategoryId">@Model.Category.Name</a>
+        <span class="separator"><i class="fas fa-chevron-right"></i></span>
+        <span class="current">@Model.Title</span>
+    </div>
+
+    <div class="row g-5">
+        <!-- Book Image -->
+        <div class="col-md-5">
+            <div class="book-detail-image">
+                <img src="@Model.ImageUrl" alt="@Model.Title" />
+            </div>
+        </div>
+
+        <!-- Book Info -->
+        <div class="col-md-7">
+            <span class="book-card-category" style="font-size: 0.85rem;">@Model.Category.Name</span>
+            <h1>@Model.Title</h1>
+
+            <div class="book-detail-meta">
+                <span><i class="fas fa-pen-nib"></i> @Model.Author</span>
+                <span>
+                    <i class="fas fa-star" style="color: var(--warning);"></i> 
+                    @Model.Rating.ToString("0.0") (@Model.RatingCount đánh giá)
+                </span>
+                <span>
+                    <i class="fas fa-box"></i>
+                    @if (Model.StockQuantity > 0)
+                    {
+                        <span style="color: var(--success);">Còn hàng (@Model.StockQuantity)</span>
+                    }
+                    else
+                    {
+                        <span style="color: var(--danger);">Hết hàng</span>
+                    }
+                </span>
+            </div>
+
+            <div class="book-detail-price">
+                @Model.Price.ToString("N0")₫
+                @if (Model.OriginalPrice.HasValue && Model.OriginalPrice > Model.Price)
+                {
+                    <span class="original">@Model.OriginalPrice.Value.ToString("N0")₫</span>
+                    var discount = (int)Math.Round((1 - (double)Model.Price / (double)Model.OriginalPrice.Value) * 100);
+                    <span class="price-discount" style="font-size: 0.9rem;">-@discount%</span>
+                }
+            </div>
+
+            <p class="book-detail-desc">@Model.Description</p>
+
+            <!-- Add to Cart -->
+            <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-flex align-items-center gap-3 flex-wrap">
+                <input type="hidden" name="bookId" value="@Model.Id" />
+                <div class="quantity-control">
+                    <button type="button" onclick="changeQty(-1)"><i class="fas fa-minus"></i></button>
+                    <input type="number" name="quantity" id="qtyInput" value="1" min="1" max="@Model.StockQuantity" />
+                    <button type="button" onclick="changeQty(1)"><i class="fas fa-plus"></i></button>
+                </div>
+                <button type="submit" class="btn-primary-custom" @(Model.StockQuantity <= 0 ? "disabled" : "")>
+                    <i class="fas fa-cart-plus"></i> Thêm vào giỏ hàng
+                </button>
+            </form>
+
+            <!-- Quick Info -->
+            <div class="row g-3 mt-4">
+                <div class="col-4">
+                    <div style="text-align: center; padding: 1rem; background: rgba(184,134,11,0.08); border-radius: var(--radius-md);">
+                        <i class="fas fa-truck" style="color: var(--primary-light); font-size: 1.3rem;"></i>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem;">Giao nhanh</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div style="text-align: center; padding: 1rem; background: rgba(184,134,11,0.08); border-radius: var(--radius-md);">
+                        <i class="fas fa-shield-halved" style="color: var(--primary-light); font-size: 1.3rem;"></i>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem;">Chính hãng</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div style="text-align: center; padding: 1rem; background: rgba(184,134,11,0.08); border-radius: var(--radius-md);">
+                        <i class="fas fa-rotate-left" style="color: var(--primary-light); font-size: 1.3rem;"></i>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem;">Đổi trả 7 ngày</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+
+<!-- Reviews Section -->
+<div class="container mt-5 mb-5" style="max-width: 900px;">
+    <div class="admin-panel">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3" style="border-bottom: 1px solid rgba(184,134,11,0.1);">
+            <h4 style="font-family: 'Playfair Display', serif; font-weight: 700; color: var(--text-primary); margin: 0;">
+                <i class="fas fa-comments me-2" style="color: var(--primary-light);"></i>Đánh giá & Bình luận
+            </h4>
+            <div style="text-align: right;">
+                <span style="font-size: 1.5rem; font-weight: 700; color: var(--primary-light);">@Model.Rating.ToString("0.0")</span>
+                <span style="color: var(--text-muted); font-size: 0.9rem;">/ 5.0 (@Model.RatingCount đánh giá)</span>
+            </div>
+        </div>
+
+        <!-- Add Review Form -->
+        @if (Context.Session.GetInt32("UserId") != null)
+        {
+            <div class="mb-5" style="background: rgba(0,0,0,0.2); padding: 1.5rem; border-radius: var(--radius-md);">
+                <h6 class="mb-3" style="color: var(--text-secondary);"><i class="fas fa-pen me-2"></i>Viết đánh giá của bạn</h6>
+                <form asp-controller="Book" asp-action="AddReview" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="bookId" value="@Model.Id" />
+                    <div class="mb-3">
+                        <label class="form-label-custom">Điểm đánh giá (1-5 sao)</label>
+                        <select name="rating" class="form-control form-control-custom" style="max-width: 150px;" required>
+                            <option value="5">5 Tuyệt vời</option>
+                            <option value="4">4 Rất tốt</option>
+                            <option value="3">3 Bình thường</option>
+                            <option value="2">2 Tạm được</option>
+                            <option value="1">1 Tệ</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom">Nội dung bình luận</label>
+                        <textarea name="comment" class="form-control form-control-custom" rows="3" placeholder="Chia sẻ cảm nhận của bạn về cuốn sách này..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary-custom" style="padding: 0.6rem 1.2rem; font-size: 0.9rem;">
+                        <i class="fas fa-paper-plane me-1"></i> Gửi đánh giá
+                    </button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning text-center" style="background: rgba(184,134,11,0.1); border-color: rgba(184,134,11,0.2); color: var(--text-secondary);">
+                Vui lòng <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Book/Details/@Model.Id" style="color: var(--primary-light); font-weight: 600;">Đăng nhập</a> để viết đánh giá.
+            </div>
+        }
+
+        <!-- Reviews List -->
+        <div class="reviews-list">
+            @if (Model.Reviews != null && Model.Reviews.Any())
+            {
+                foreach (var review in Model.Reviews)
+                {
+                    <div class="review-item" style="padding: 1.5rem 0; border-bottom: 1px dashed rgba(184,134,11,0.1);">
+                        <div class="d-flex gap-3">
+                            <div class="review-avatar" style="width: 45px; height: 45px; border-radius: 50%; overflow: hidden; border: 2px solid rgba(184,134,11,0.3); flex-shrink: 0;">
+                                @if (!string.IsNullOrEmpty(review.User?.AvatarUrl))
+                                {
+                                    <img src="@review.User.AvatarUrl" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;" />
+                                }
+                                else
+                                {
+                                    <div style="width: 100%; height: 100%; background: var(--gradient-primary); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.2rem; font-weight: 600;">
+                                        @(review.User?.FullName?.Substring(0, 1).ToUpper() ?? "U")
+                                    </div>
+                                }
+                            </div>
+                            <div class="review-content" style="flex: 1;">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span style="font-weight: 600; color: var(--text-primary);">@(review.User?.FullName ?? "Người dùng ẩn danh")</span>
+                                    <span style="color: var(--text-muted); font-size: 0.8rem;">@review.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                                </div>
+                                <div class="review-stars mb-2" style="color: var(--warning); font-size: 0.85rem;">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= review.Rating)
+                                        {
+                                            <i class="fas fa-star"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="far fa-star"></i>
+                                        }
+                                    }
+                                </div>
+                                <p style="color: var(--text-secondary); margin: 0; font-size: 0.95rem; line-height: 1.6;">@review.Comment</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="text-center py-5" style="color: var(--text-muted);">
+                    <i class="far fa-comment-dots mb-3" style="font-size: 3rem; opacity: 0.5;"></i>
+                    <p>Chưa có đánh giá nào cho sách này. Hãy là người đầu tiên!</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Related Books -->
+@if (relatedBooks != null && relatedBooks.Any())
+{
+    <section class="section-padding" style="background: rgba(0,0,0,0.15);">
+        <div class="container">
+            <h2 class="section-title"><i class="fas fa-book-open me-2"></i>Sách cùng danh mục</h2>
+            <p class="section-subtitle">Có thể bạn cũng thích</p>
+            <div class="row g-4">
+                @foreach (var book in relatedBooks)
+                {
+                    <div class="col-6 col-md-3">
+                        @await Html.PartialAsync("~/Views/Shared/_BookCard.cshtml", book)
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script>
+        function changeQty(delta) {
+            const input = document.getElementById('qtyInput');
+            let val = parseInt(input.value) + delta;
+            if (val < 1) val = 1;
+            if (val > parseInt(input.max)) val = parseInt(input.max);
+            input.value = val;
+        }
+    </script>
+}
