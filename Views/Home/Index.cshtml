@@ -17,12 +17,21 @@
                         Mua sách online dễ dàng, giao hàng nhanh chóng tận nơi.
                     </p>
                     <div class="d-flex gap-3 flex-wrap">
-                        <a asp-controller="Book" asp-action="Index" class="btn-primary-custom">
+                        <a href="/Book/Index" class="btn-primary-custom">
                             <i class="fas fa-book"></i> Khám phá ngay
                         </a>
-                        <a asp-controller="Account" asp-action="Register" class="btn-outline-custom">
-                            <i class="fas fa-user-plus"></i> Đăng ký
-                        </a>
+                        @if (Context.Session.GetInt32("UserId") == null)
+                        {
+                            <a href="/Account/Register" class="btn-outline-custom">
+                                <i class="fas fa-user-plus"></i> Đăng ký
+                            </a>
+                        }
+                        else
+                        {
+                            <a href="/Account/Profile" class="btn-outline-custom">
+                                <i class="fas fa-user"></i> Tài khoản
+                            </a>
+                        }
                     </div>
                     <div class="hero-stats">
                         <div class="hero-stat">

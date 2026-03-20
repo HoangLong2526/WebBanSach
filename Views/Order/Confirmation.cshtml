@@ -52,7 +52,7 @@
                         @foreach (var item in Model.OrderItems)
                         {
                             <div class="d-flex justify-content-between py-1" style="font-size: 0.9rem;">
-                                <span style="color: var(--text-secondary);">Sách #@item.BookId x@item.Quantity</span>
+                                <span style="color: var(--text-secondary);">Sách #@item.BookId x@(item.Quantity)</span>
                                 <span style="color: var(--primary-light);">@((item.Price * item.Quantity).ToString("N0"))₫</span>
                             </div>
                         }
